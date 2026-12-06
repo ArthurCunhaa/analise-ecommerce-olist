@@ -1,0 +1,165 @@
+table fato_pedido
+
+	/// Valor dos produtos (sem frete) de pedidos não cancelados
+	measure Receita = CALCULATE(SUM(fato_item[preco]), fato_pedido[pedido_valido] = TRUE())
+		formatString: \R$ #,0
+
+	/// Soma do frete
+	measure 'Frete Total' = CALCULATE(SUM(fato_item[frete]), fato_pedido[pedido_valido] = TRUE())
+		formatString: \R$ #,0
+
+	/// Frete dividido pelo valor dos produtos
+	measure 'Frete % do Preço' = DIVIDE([Frete Total], [Receita])
+		formatString: 0.0%
+
+	/// Pedidos não cancelados
+	measure Pedidos = CALCULATE(COUNTROWS(fato_pedido), fato_pedido[pedido_valido] = TRUE(), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+		formatString: #,0
+
+	/// Receita por pedido
+	measure 'Ticket Médio' = DIVIDE([Receita], [Pedidos])
+		formatString: \R$ #,0.00
+
+	/// Pessoas distintas que compraram
+	measure Clientes = CALCULATE(DISTINCTCOUNT(fato_pedido[id_cliente_unico]), fato_pedido[pedido_valido] = TRUE(), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+		formatString: #,0
+
+	/// Média das avaliações (1 a 5)
+	measure 'Nota Média' = CALCULATE(AVERAGE(fato_pedido[nota_avaliacao]), fato_pedido[pedido_valido] = TRUE(), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+		formatString: 0.00
+
+	/// Pedidos entregues com data registrada
+	measure Entregas = CALCULATE(COUNTROWS(fato_pedido), fato_pedido[situacao_entrega] IN {"No prazo", "Atrasado"}, CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+		formatString: #,0
+
+	/// Entregas feitas até a data prometida
+	measure '% No Prazo' = DIVIDE(CALCULATE(COUNTROWS(fato_pedido), fato_pedido[situacao_entrega] = "No prazo", CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both)), [Entregas])
+		formatString: 0.0%
+
+	/// Entregas feitas depois da data prometida
+	measure '% Atrasado' = DIVIDE(CALCULATE(COUNTROWS(fato_pedido), fato_pedido[situacao_entrega] = "Atrasado", CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both)), [Entregas])
+		formatString: 0.0%
+
+	/// Dias entre a compra e a entrega
+	measure 'Prazo Médio (dias)' = CALCULATE(AVERAGE(fato_pedido[dias_entrega]), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+		formatString: 0.0
+
+	/// Clientes com mais de um pedido
+	measure '% Recompra' = DIVIDE(COUNTROWS(FILTER(CALCULATETABLE(VALUES(fato_pedido[id_cliente_unico]), fato_pedido[pedido_valido] = TRUE()), CALCULATE(COUNTROWS(fato_pedido), fato_pedido[pedido_valido] = TRUE()) > 1)), [Clientes])
+		formatString: 0.0%
+
+	/// Receita no mesmo período do ano anterior
+	measure 'Receita Ano Anterior' = CALCULATE([Receita], SAMEPERIODLASTYEAR(dim_calendario[data]))
+		formatString: \R$ #,0
+
+	/// Último ano do filtro x mesmo período do ano anterior
+	measure 'Crescimento % (YoY)' = VAR ano = MAX(dim_calendario[ano]) RETURN CALCULATE(DIVIDE([Receita] - [Receita Ano Anterior], [Receita Ano Anterior]), dim_calendario[ano] = ano)
+		formatString: 0.0%
+
+	column id_pedido
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_pedido
+
+	column id_cliente
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_cliente
+
+	column id_cliente_unico
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_cliente_unico
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column pedido_valido
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: pedido_valido
+
+	column data_compra
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data_compra
+
+	column data_entrega
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data_entrega
+
+	column data_estimada
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data_estimada
+
+	column dias_entrega
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_entrega
+
+	column dias_atraso
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dias_atraso
+
+	column situacao_entrega
+		dataType: string
+		summarizeBy: none
+		sourceColumn: situacao_entrega
+
+	column faixa_atraso
+		dataType: string
+		summarizeBy: none
+		sourceColumn: faixa_atraso
+		sortByColumn: faixa_atraso_ordem
+
+	column faixa_atraso_ordem
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		isHidden
+		sourceColumn: faixa_atraso_ordem
+
+	column nota_avaliacao
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: nota_avaliacao
+
+	column valor_pago
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: valor_pago
+
+	column forma_pagamento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: forma_pagamento
+
+	column parcelas
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: parcelas
+
+	partition fato_pedido = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Analise de dados\powerbi\dados\fato_pedido.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_pedido", type text}, {"id_cliente", type text}, {"id_cliente_unico", type text}, {"status", type text}, {"pedido_valido", type logical}, {"data_compra", type date}, {"data_entrega", type date}, {"data_estimada", type date}, {"dias_entrega", Int64.Type}, {"dias_atraso", Int64.Type}, {"situacao_entrega", type text}, {"faixa_atraso", type text}, {"faixa_atraso_ordem", Int64.Type}, {"nota_avaliacao", Int64.Type}, {"valor_pago", type number}, {"forma_pagamento", type text}, {"parcelas", Int64.Type}})
+				in
+				    Tipos

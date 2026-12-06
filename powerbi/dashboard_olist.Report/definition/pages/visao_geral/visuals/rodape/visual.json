@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "rodape",
+  "position": {
+    "x": 20,
+    "y": 694,
+    "z": 4,
+    "width": 1240,
+    "height": 24,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Fonte: Brazilian E-Commerce Public Dataset by Olist (Kaggle) · jan/2017 a ago/2018 · Projeto desenvolvido com auxílio de I.A. (Claude, Anthropic)",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#666666"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "kpi_2",
+  "position": {
+    "x": 645.0,
+    "y": 66,
+    "z": 7,
+    "width": 302.5,
+    "height": 92,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fato_pedido"
+                    }
+                  },
+                  "Property": "Prazo Médio (dias)"
+                }
+              },
+              "queryRef": "fato_pedido.Prazo Médio (dias)",
+              "nativeQueryRef": "Prazo Médio (dias)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

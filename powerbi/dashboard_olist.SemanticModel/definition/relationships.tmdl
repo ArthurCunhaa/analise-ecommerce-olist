@@ -1,0 +1,19 @@
+relationship rel_1
+	fromColumn: fato_pedido.data_compra
+	toColumn: dim_calendario.data
+
+relationship rel_2
+	fromColumn: fato_pedido.id_cliente
+	toColumn: dim_cliente.id_cliente
+
+relationship rel_3
+	fromColumn: fato_item.id_pedido
+	toColumn: fato_pedido.id_pedido
+
+relationship rel_4
+	fromColumn: fato_item.id_produto
+	toColumn: dim_produto.id_produto
+
+relationship rel_5
+	fromColumn: fato_item.id_vendedor
+	toColumn: dim_vendedor.id_vendedor

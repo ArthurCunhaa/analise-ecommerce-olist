@@ -1,0 +1,32 @@
+table dim_produto
+
+	column id_produto
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_produto
+
+	column categoria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column categoria_grupo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria_grupo
+
+	column peso_g
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: peso_g
+
+	partition dim_produto = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Analise de dados\powerbi\dados\dim_produto.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_produto", type text}, {"categoria", type text}, {"categoria_grupo", type text}, {"peso_g", type number}})
+				in
+				    Tipos

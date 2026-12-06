@@ -1,0 +1,58 @@
+// Medidas DAX do dashboard (geradas por src/etapa5_gerar_pbip.py)
+// Todas ficam na tabela fato_pedido.
+
+// Valor dos produtos (sem frete) de pedidos não cancelados  |  formato: \R$ #,0
+Receita =
+    CALCULATE(SUM(fato_item[preco]), fato_pedido[pedido_valido] = TRUE())
+
+// Soma do frete  |  formato: \R$ #,0
+Frete Total =
+    CALCULATE(SUM(fato_item[frete]), fato_pedido[pedido_valido] = TRUE())
+
+// Frete dividido pelo valor dos produtos  |  formato: 0.0%
+Frete % do Preço =
+    DIVIDE([Frete Total], [Receita])
+
+// Pedidos não cancelados  |  formato: #,0
+Pedidos =
+    CALCULATE(COUNTROWS(fato_pedido), fato_pedido[pedido_valido] = TRUE(), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+
+// Receita por pedido  |  formato: \R$ #,0.00
+Ticket Médio =
+    DIVIDE([Receita], [Pedidos])
+
+// Pessoas distintas que compraram  |  formato: #,0
+Clientes =
+    CALCULATE(DISTINCTCOUNT(fato_pedido[id_cliente_unico]), fato_pedido[pedido_valido] = TRUE(), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+
+// Média das avaliações (1 a 5)  |  formato: 0.00
+Nota Média =
+    CALCULATE(AVERAGE(fato_pedido[nota_avaliacao]), fato_pedido[pedido_valido] = TRUE(), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+
+// Pedidos entregues com data registrada  |  formato: #,0
+Entregas =
+    CALCULATE(COUNTROWS(fato_pedido), fato_pedido[situacao_entrega] IN {"No prazo", "Atrasado"}, CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+
+// Entregas feitas até a data prometida  |  formato: 0.0%
+% No Prazo =
+    DIVIDE(CALCULATE(COUNTROWS(fato_pedido), fato_pedido[situacao_entrega] = "No prazo", CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both)), [Entregas])
+
+// Entregas feitas depois da data prometida  |  formato: 0.0%
+% Atrasado =
+    DIVIDE(CALCULATE(COUNTROWS(fato_pedido), fato_pedido[situacao_entrega] = "Atrasado", CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both)), [Entregas])
+
+// Dias entre a compra e a entrega  |  formato: 0.0
+Prazo Médio (dias) =
+    CALCULATE(AVERAGE(fato_pedido[dias_entrega]), CROSSFILTER(fato_item[id_pedido], fato_pedido[id_pedido], Both))
+
+// Clientes com mais de um pedido  |  formato: 0.0%
+% Recompra =
+    DIVIDE(COUNTROWS(FILTER(CALCULATETABLE(VALUES(fato_pedido[id_cliente_unico]), fato_pedido[pedido_valido] = TRUE()), CALCULATE(COUNTROWS(fato_pedido), fato_pedido[pedido_valido] = TRUE()) > 1)), [Clientes])
+
+// Receita no mesmo período do ano anterior  |  formato: \R$ #,0
+Receita Ano Anterior =
+    CALCULATE([Receita], SAMEPERIODLASTYEAR(dim_calendario[data]))
+
+// Último ano do filtro x mesmo período do ano anterior  |  formato: 0.0%
+Crescimento % (YoY) =
+    VAR ano = MAX(dim_calendario[ano]) RETURN CALCULATE(DIVIDE([Receita] - [Receita Ano Anterior], [Receita Ano Anterior]), dim_calendario[ano] = ano)

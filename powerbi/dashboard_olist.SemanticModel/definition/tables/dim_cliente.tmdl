@@ -1,0 +1,38 @@
+table dim_cliente
+
+	column id_cliente
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_cliente
+
+	column id_cliente_unico
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_cliente_unico
+
+	column cidade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cidade
+
+	column estado
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado
+		dataCategory: StateOrProvince
+
+	column regiao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: regiao
+
+	partition dim_cliente = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Analise de dados\powerbi\dados\dim_cliente.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_cliente", type text}, {"id_cliente_unico", type text}, {"cidade", type text}, {"estado", type text}, {"regiao", type text}})
+				in
+				    Tipos

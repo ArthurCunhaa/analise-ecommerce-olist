@@ -1,0 +1,12 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	discourageImplicitMeasures
+
+ref table dim_calendario
+ref table dim_cliente
+ref table dim_produto
+ref table dim_vendedor
+ref table fato_pedido
+ref table fato_item

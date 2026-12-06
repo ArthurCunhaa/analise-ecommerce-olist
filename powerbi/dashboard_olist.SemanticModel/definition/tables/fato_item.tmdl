@@ -1,0 +1,46 @@
+table fato_item
+
+	column id_pedido
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_pedido
+
+	column numero_item
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: numero_item
+
+	column id_produto
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_produto
+
+	column id_vendedor
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_vendedor
+
+	column preco
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: preco
+
+	column frete
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		sourceColumn: frete
+
+	partition fato_item = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Analise de dados\powerbi\dados\fato_item.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_pedido", type text}, {"numero_item", Int64.Type}, {"id_produto", type text}, {"id_vendedor", type text}, {"preco", type number}, {"frete", type number}})
+				in
+				    Tipos

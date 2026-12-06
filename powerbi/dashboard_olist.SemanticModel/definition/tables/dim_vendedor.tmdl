@@ -1,0 +1,27 @@
+table dim_vendedor
+
+	column id_vendedor
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: id_vendedor
+
+	column cidade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cidade
+
+	column estado
+		dataType: string
+		summarizeBy: none
+		sourceColumn: estado
+		dataCategory: StateOrProvince
+
+	partition dim_vendedor = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Analise de dados\powerbi\dados\dim_vendedor.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_vendedor", type text}, {"cidade", type text}, {"estado", type text}})
+				in
+				    Tipos

@@ -1,0 +1,47 @@
+table dim_calendario
+	dataCategory: Time
+
+	column data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: data
+		isKey
+
+	column ano
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mes_num
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		isHidden
+		sourceColumn: mes_num
+
+	column mes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: mes
+		sortByColumn: mes_num
+
+	column ano_mes
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+	column trimestre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	partition dim_calendario = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents("C:\Analise de dados\powerbi\dados\dim_calendario.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"data", type date}, {"ano", Int64.Type}, {"mes_num", Int64.Type}, {"mes", type text}, {"ano_mes", type text}, {"trimestre", type text}})
+				in
+				    Tipos

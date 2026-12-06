@@ -1,0 +1,12 @@
+# ambiente Python
+.venv/
+__pycache__/
+
+# dados (baixados e gerados pelo pipeline: rode main.py)
+data/
+powerbi/dados/
+
+# arquivos locais do Power BI
+powerbi/*.SemanticModel/.pbi/localSettings.json
+powerbi/*.SemanticModel/.pbi/cache.abf
+powerbi/*.Report/.pbi/localSettings.json
